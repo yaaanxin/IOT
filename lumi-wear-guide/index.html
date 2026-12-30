@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumi Wear Guide</title>
+<style>
+@font-face{font-family:"Exposure[-10]";src:url("assets/fonts/ExposureMinus10-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Aeonik Soft Pro";src:url("assets/fonts/AeonikSoftPro-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Aeonik Soft Pro";src:url("assets/fonts/AeonikSoftPro-Medium.otf") format("opentype");font-weight:500;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#e4e3e3;color:#100c0e;font-family:"Aeonik Soft Pro",Arial,sans-serif}
+main{position:relative;isolation:isolate;width:min(100%,402px);min-height:874px;margin:auto;padding-bottom:58px;overflow:hidden;border-radius:32px;background:#f9f7f5 url("assets/glow.svg") center -414px / 844px 844px no-repeat}
+.status{display:block;width:100%;height:62px}
+header{height:120px;padding:21px 32px 0;background:url("assets/device.png") right top / 170px 120px no-repeat}
+.brand{display:block;width:93.6px;height:12px}
+h1,.message{font-family:"Exposure[-10]",Georgia,serif;font-weight:400}
+h1{margin:27px 0 0;font-size:24px;line-height:29px}
+.modes{display:flex;align-items:center;gap:16px;overflow-x:auto;padding-inline:16px;scrollbar-width:none}
+.modes::-webkit-scrollbar{display:none}
+.mode{position:relative;overflow:hidden;border:0;flex:none;height:56px;width:56px;border-radius:999px;background:rgba(0,0,0,.05);cursor:pointer;font:inherit;padding:0}
+.mode img{position:absolute;left:12px;top:12px;width:32px;height:32px}
+.mode span{position:absolute;left:60px;top:50%;transform:translateY(-50%);width:var(--label-width,max-content);max-width:112px;overflow-wrap:anywhere;font-size:14px;line-height:18px;letter-spacing:.28px;text-align:left;color:white;opacity:0}
+.mode[aria-pressed=true]{width:calc(76px + var(--label-width,112px));max-width:188px;background:linear-gradient(179.5deg,rgba(119,5,35,.9) 1.28%,rgba(238,156,167,.9) 98.7%)}
+.mode[aria-pressed=true] img{left:16px}
+.mode[aria-pressed=true] span{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+  .modes.in-motion .mode{transition:width 320ms cubic-bezier(.22,1,.36,1)}
+  .modes.in-motion .mode img{transition:left 220ms ease-out}
+  .modes.in-motion .mode span{transition:opacity 80ms ease-out}
+  .modes.in-motion .mode[aria-pressed=true] span{transition:opacity 190ms ease-out 85ms}
+}
+.mode:focus-visible,.download:focus-visible{outline:3px solid #770523;outline-offset:-3px}
+.poster,.card{margin:24px 16px 0;border-radius:24px}
+.poster{position:relative;overflow:hidden;aspect-ratio:16/9;background:#fee1e4}
+.cover{display:block;width:100%;height:100%;object-fit:cover}
+.poster::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.1)}
+.play{position:absolute;z-index:1;inset:0;margin:auto;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#0003;backdrop-filter:blur(6px)}
+.card{padding:32px 36px;background:white;text-align:center;box-shadow:0 4px 24px #0000000f}
+.message{font-size:20px;line-height:26px;margin:0 auto 32px}
+.message img{width:22px;height:22px;vertical-align:-3px}
+.download{font-weight:500;height:52px;display:flex;align-items:center;justify-content:center;gap:4px;color:white;background:#770523;border-radius:999px;font-size:16px;letter-spacing:.32px;text-decoration:none;box-shadow:0 4px 24px #0000000a}
+.indicator{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:144px;height:5px;background:#000;border-radius:5px}
+@media(max-width:402px){main{min-height:100svh}}
+ .poster button{border:0;padding:0;cursor:pointer;color:white}
+.poster [hidden]{display:none}
+.poster.started::after{background:linear-gradient(transparent,rgba(0,0,0,.55));top:auto;height:68px;pointer-events:none}
+.poster.started .cover{transform:scale(var(--zoom,1))}
+.scene{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;gap:10px;padding-bottom:28px;background:radial-gradient(ellipse at center,#fff7f6,#fee1e4);color:#770523;font:20px/1.3 "Exposure[-10]",Georgia,serif}
+.scene img{width:60px;height:60px}
+.scene img.intro{width:48px;height:48px}
+.poster.running .scene img{animation:breathe 3s ease-in-out infinite alternate}
+@keyframes breathe{to{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.poster.running .scene img{animation:none}.poster.started .cover{transform:none}}
+.controls{position:absolute;z-index:2;inset:auto 16px 10px;color:white}
+.tools{display:flex;align-items:center;gap:8px}
+.tools button,.clock{display:grid;place-items:center;background:#0003;backdrop-filter:blur(6px);border-radius:24px;height:32px;min-width:32px}
+.tools svg{width:16px;height:16px}
+.clock{font:12px "Aeonik Soft Pro",Arial,sans-serif;padding:0 6px;font-variant-numeric:tabular-nums}
+.sound{margin-left:auto}
+.seek{appearance:none;display:block;width:100%;height:22px;margin:0;background:transparent;cursor:pointer;touch-action:none}
+.seek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,#ffb5c0 var(--played),#ffffff33 var(--played))}
+.seek::-webkit-slider-thumb{appearance:none;width:6px;height:6px;border-radius:50%;background:#ffb5c0;margin-top:-1px}
+.seek::-moz-range-track{height:4px;background:#ffffff33}
+.seek::-moz-range-progress{height:4px;background:#ffb5c0}
+.seek::-moz-range-thumb{width:6px;height:6px;background:#ffb5c0;border:0}
+.poster:fullscreen,.poster.expanded{position:fixed;inset:0;margin:0;width:100%;height:100%;background:black;border-radius:0;z-index:10}
+.poster:fullscreen .cover,.poster.expanded .cover{object-fit:contain;transform:none}
+.poster.expanded .controls,.poster:fullscreen .controls{bottom:max(16px,env(safe-area-inset-bottom))}
+body:has(.expanded){overflow:hidden}
+</style>
+</head>
+<body>
+<main>
+  <img class="status" src="assets/status.png" alt="">
+  <header><img class="brand" src="assets/brand.svg" alt="Momcozy"><h1>Lumi Wear Guide</h1></header>
+  <div class="modes" role="group" aria-label="Wear guide modes">
+    <button class="mode" data-icon="neck" aria-label="Neck-Shoulder Relief" aria-pressed="false"><img src="assets/tabs/neck-off@2x.png" alt=""><span>Neck‑Shoulder Relief</span></button>
+    <button class="mode" data-icon="joint" aria-label="Joint Mobility" aria-pressed="false"><img src="assets/tabs/joint-off@2x.png" alt=""><span>Joint Mobility</span></button>
+    <button class="mode" data-icon="back" aria-label="Lower Back Therapy" aria-pressed="false"><img src="assets/tabs/back-off@2x.png" alt=""><span>Lower Back Therapy</span></button>
+    <button class="mode" data-icon="perineal" aria-label="Perineal Comfort" aria-pressed="false"><img src="assets/tabs/perineal-off@2x.png" alt=""><span>Perineal Comfort</span></button>
+  </div>
+  <figure class="poster">
+    <img class="cover" src="assets/neck-cover.png" alt="Lumi 1 worn across the shoulders">
+    <div class="scene" hidden><img alt=""><span></span></div>
+    <button class="play" aria-label="Play wear guide"><img src="assets/play.svg" width="24" height="24" alt=""></button>
+    <div class="controls" hidden>
+      <input class="seek" type="range" aria-label="Video position" min="0" max="46" step="0.1" value="0">
+      <div class="tools">
+        <button class="toggle" aria-label="Pause">
+          <img src="assets/play.svg" width="16" height="16" alt="" hidden>
+          <svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="4" height="12" rx="1.5"/><rect x="9" y="2" width="4" height="12" rx="1.5"/></svg>
+        </button>
+        <span class="clock">00:00</span>
+        <button class="sound" aria-label="Unmute" aria-pressed="true">
+          <svg viewBox="0 0 16 16" fill="white"><path d="M1 6h3l4-4v12l-4-4H1Z"/><g stroke="white" stroke-width="1.5" stroke-linecap="round" fill="none"><path d="M10 5q3 3 0 6M12 3q5 5 0 10"/><path class="slash" d="M1.5 1.5l13 13" stroke-width="2.4"/></g></svg>
+        </button>
+        <button class="expand" aria-label="Fullscreen">
+          <svg viewBox="0 0 16 16" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h5v5M3 8v5h5"/></svg>
+        </button>
+      </div>
+    </div>
+  </figure>
+  <section class="card" aria-label="Get the Momcozy app">
+    <p class="message">Download <img src="assets/app.svg" alt="Momcozy"> for<br>complete wear guides<br>and device control.</p>
+    <a class="download" href="https://momcozy.com/pages/app"><img src="assets/download.svg" alt="" width="16" height="16">Download</a>
+  </section>
+  <div class="indicator" aria-hidden="true"></div>
+</main>
+<script>
+const modes = document.querySelectorAll('.mode');
+// Fit the pill to the longest rendered line after the label wraps.
+function fitModes() {
+  for (const mode of modes) {
+    mode.style.removeProperty('--label-width');
+    const label = mode.querySelector('span');
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const widths = Array.from(range.getClientRects(), rect => rect.width);
+    mode.style.setProperty('--label-width', Math.ceil(Math.max(...widths)) + 'px');
+  }
+}
+fitModes();
+document.fonts.ready.then(fitModes);
+let edgeFrame = 0;
+function followRightEdge(button, startWidth, startOffset) {
+  const strip = button.parentElement;
+  function align() {
+    const endWidth = 76 + parseFloat(button.style.getPropertyValue('--label-width'));
+    const box = button.getBoundingClientRect();
+    const remaining = endWidth > startWidth
+      ? Math.max(0, Math.min(1, (endWidth - box.width) / (endWidth - startWidth)))
+      : 0;
+    const targetRight = strip.getBoundingClientRect().right - 16 + startOffset * remaining;
+    strip.scrollLeft += box.right - targetRight;
+    if (remaining > 0) edgeFrame = requestAnimationFrame(align);
+  }
+  align();
+}
+const player = document.querySelector('.poster');
+const cover = player.querySelector('.cover');
+const scene = player.querySelector('.scene');
+const play = player.querySelector('.play');
+const toggle = player.querySelector('.toggle');
+const seek = player.querySelector('.seek');
+const strip = document.querySelector('.modes');
+const starts = [0, 6, 16, 26, 36];
+const duration = Number(seek.max);
+let chapter = -1;
+let position = 0;
+let playing = false;
+let origin = 0;
+let frame = 0;
+
+function showChapter(index) {
+  chapter = index;
+  cancelAnimationFrame(edgeFrame);
+  const active = modes[index - 1];
+  const before = active?.getBoundingClientRect();
+  strip.classList.add('in-motion');
+  for (const mode of modes) {
+    const selected = mode === active;
+    mode.setAttribute('aria-pressed', String(selected));
+    mode.querySelector('img').src = 'assets/tabs/' + mode.dataset.icon + (selected ? '-on' : '-off') + '@2x.png';
+  }
+  if (active === strip.lastElementChild) {
+    followRightEdge(active, before.width, before.right - strip.getBoundingClientRect().right + 16);
+  } else {
+    strip.scrollLeft = 0;
+  }
+  cover.hidden = index !== 1;
+  scene.hidden = index === 1;
+  const icon = scene.querySelector('img');
+  icon.classList.toggle('intro', index === 0);
+  icon.src = active ? active.querySelector('img').src.replace('-on@','-off@') : 'assets/app.svg';
+  scene.querySelector('span').textContent = active ? active.getAttribute('aria-label') : 'Momcozy App';
+}
+
+function draw(time) {
+  position = Math.min(duration,Math.max(0,time));
+  const index = starts.findLastIndex(start => position >= start);
+  if (chapter !== index) showChapter(index);
+  if (index === 1) cover.style.setProperty('--zoom',1 + (position - starts[1]) * .005);
+  seek.value = position;
+  seek.style.setProperty('--played', position / duration * 100 + '%');
+  const clock = '00:' + String(Math.floor(position)).padStart(2,'0');
+  player.querySelector('.clock').textContent = clock;
+  seek.setAttribute('aria-valuetext', clock + ' · ' + scene.querySelector('span').textContent);
+}
+
+function tick() {
+  draw((performance.now() - origin) / 1000);
+  if (position >= duration) setPlaying(false);
+  else frame = requestAnimationFrame(tick);
+}
+
+function setPlaying(run) {
+  cancelAnimationFrame(frame);
+  playing = run;
+  player.classList.add('started');
+  player.classList.toggle('running',run);
+  play.hidden = true;
+  player.querySelector('.controls').hidden = false;
+  toggle.querySelector('img').hidden = run;
+  toggle.querySelector('svg').toggleAttribute('hidden',!run);
+  toggle.setAttribute('aria-label',run ? 'Pause' : position === duration ? 'Replay' : 'Play');
+  if (run) {
+    if (position === duration) draw(0);
+    origin = performance.now() - position * 1000;
+    tick();
+  }
+}
+
+modes.forEach((mode,i) => {
+  mode.addEventListener('click', () => {
+    draw(starts[i + 1]);
+    setPlaying(true);
+  });
+  mode.addEventListener('transitionend', event => {
+    if (event.propertyName === 'width' && mode === modes[chapter-1] && mode !== strip.lastElementChild) {
+      const right = mode.getBoundingClientRect().right - strip.getBoundingClientRect().right;
+      if (right > 0) strip.scrollLeft += right + 16;
+    }
+  });
+});
+player.addEventListener('click',event => {
+  if (!event.target.closest('.controls')) setPlaying(!playing);
+});
+toggle.onclick = () => setPlaying(!playing);
+let resume = false;
+seek.onpointerdown = event => {
+  seek.setPointerCapture(event.pointerId);
+  resume = playing;
+  setPlaying(false);
+};
+seek.onlostpointercapture = () => {
+  if (resume && position < duration) setPlaying(true);
+  resume = false;
+};
+seek.oninput = () => {
+  draw(Number(seek.value));
+  setPlaying(playing && position < duration);
+};
+const sound = player.querySelector('.sound');
+sound.onclick = () => {
+  const muted = sound.getAttribute('aria-pressed') !== 'true';
+  sound.setAttribute('aria-pressed',String(muted));
+  sound.setAttribute('aria-label',muted ? 'Unmute' : 'Mute');
+  sound.querySelector('.slash').toggleAttribute('hidden',!muted);
+};
+const expand = player.querySelector('.expand');
+function updateFullscreen() {
+  const expanded = document.fullscreenElement === player || player.classList.contains('expanded');
+  expand.setAttribute('aria-label',expanded ? 'Exit fullscreen' : 'Fullscreen');
+  expand.querySelector('path').setAttribute('d',expanded ? 'M9 2v5h5M2 9h5v5' : 'M8 3h5v5M3 8v5h5');
+}
+expand.onclick = async () => {
+  if (document.fullscreenElement === player) await document.exitFullscreen();
+  else if (player.classList.contains('expanded')) player.classList.remove('expanded');
+  else {
+    try { await player.requestFullscreen(); }
+    catch { player.classList.add('expanded'); }
+  }
+  updateFullscreen();
+};
+document.addEventListener('fullscreenchange',updateFullscreen);
+document.addEventListener('keydown',event => {
+  if (event.key === 'Escape') {
+    player.classList.remove('expanded');
+    updateFullscreen();
+  }
+});
+</script>
+</body>
+</html>
